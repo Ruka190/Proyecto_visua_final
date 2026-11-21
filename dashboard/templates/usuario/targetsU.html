@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Targets · Beyond Date</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #F4E6E9;
+            font-family: 'Poppins', sans-serif;
+            color: #4a4a4a;
+        }
+        .targets-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+        .targets-card {
+            background-color: #FFFDFB;
+            border: 1px solid #F3CFC4;
+            border-radius: 28px;
+            padding: 2.2rem;
+            box-shadow: 0 10px 30px rgba(232, 114, 101, 0.06);
+            margin-bottom: 1.8rem;
+        }
+        .form-control {
+            background-color: #FAF6F2;
+            border: 1.5px solid #E3B9AE;
+            border-radius: 14px;
+            padding: 11px 16px;
+            font-size: 0.92rem;
+        }
+        .btn-coral {
+            background-color: #D62D5A;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 24px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .btn-coral:hover {
+            background-color: #b82249;
+            color: #fff;
+        }
+        .target-pill {
+            background-color: #FDECE7;
+            border: 1px solid #F3CFC4;
+            color: #A63A32;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .match-row-card {
+            background-color: #FAF4F0;
+            border: 1px solid #F3CFC4;
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            transition: transform 0.15s ease;
+        }
+        .match-row-card:hover {
+            transform: translateY(-2px);
+            background-color: #FFF9F6;
+        }
+        .badge-cumple {
+            background-color: #E7F7EE;
+            color: #1B7A43;
+            border: 1px solid #BCE5CD;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-falta {
+            background-color: #F5F1F0;
+            color: #8c7b77;
+            border: 1px solid #E2D7D4;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.78rem;
+        }
+        .progress {
+            height: 10px;
+            border-radius: 999px;
+            background-color: #F2DFD9;
+        }
+        .progress-bar {
+            background-color: #D62D5A;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="p-0">
+
+    {% include 'usuario/barraU.html' %}
+
+    <main class="targets-container">
+        
+        <!-- SECCIÓN 1: GESTOR DE TARGETS CON AUTO-RELLENO Y REUTILIZACIÓN -->
+        <div class="targets-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                <div>
+                    <span class="badge rounded-pill px-3 py-1 mb-1" style="background-color:#FDECE7; color:#D62D5A; font-size: 0.74rem;">
+                        <i class="bi bi-bullseye me-1"></i> Buscador Inteligente de Compatibilidad
+                    </span>
+                    <h1 class="h4 fw-bold text-dark mb-0">Mis Targets</h1>
+                    <p class="text-muted small mb-0">Define palabras clave que buscas en un match (ej: football, café, viajar). Si ya existen, se reutilizan automáticamente.</p>
+                </div>
+                <a href="{% url 'perfilU' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-arrow-left"></i> Volver a Mi Perfil
+                </a>
+            </div>
+
+            {% if mensaje_estado %}
+            <div class="alert alert-light border border-danger-subtle rounded-4 py-2 px-3 mb-3 small text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-danger"></i> {{ mensaje_estado }}
+            </div>
+            {% endif %}
+
+            <!-- Formulario con Auto-relleno -->
+            <form method="POST" class="p-3 rounded-4 mb-4" style="background-color: #FAF0EC; border: 1px solid #F3CFC4;">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="agregar">
+                <label for="inputTarget" class="form-label small fw-semibold mb-2">
+                    <i class="bi bi-search-heart text-danger me-1"></i> Agregar o reutilizar un target
+                </label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-9">
+                        <input type="text"
+                               id="inputTarget"
+                               name="nombre"
+                               list="listaTargetsSugeridos"
+                               class="form-control"
+                               placeholder="Escribe un target (ej: football, música, escalar, cine)..."
+                               autocomplete="off"
+                               required>
+                        <datalist id="listaTargetsSugeridos">
+                            {% for t_nom in todos_los_targets %}
+                            <option value="{{ t_nom }}"></option>
+                            {% endfor %}
+                        </datalist>
+                        <small id="estadoReutilizacion" class="text-muted d-block mt-1" style="font-size: 0.75rem;"></small>
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button type="submit" class="btn-coral"><i class="bi bi-plus-lg me-1"></i> Agregar Target</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Targets actuales del usuario -->
+            <h2 class="h6 fw-bold mb-2">Tus targets activos ({{ total_mis_targets }})</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for t in mis_targets %}
+                <span class="target-pill">
+                    <i class="bi bi-bullseye"></i> {{ t.nombre }}
+                    <form method="POST" class="d-inline m-0 p-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="eliminar">
+                        <input type="hidden" name="target_id" value="{{ t.idtarget }}">
+                        <button type="submit" class="btn btn-sm p-0 border-0 text-danger lh-1" title="Quitar target">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </button>
+                    </form>
+                </span>
+                {% empty %}
+                <p class="text-muted small mb-0">Todavía no has agregado ningún target. ¡Agrega el primero arriba para calcular tu % de compatibilidad!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: RANKING DE MATCHES POR % DE TARGETS CUMPLIDOS -->
+        <div class="targets-card">
+            <h2 class="h5 fw-bold text-dark mb-1"><i class="bi bi-hearts text-danger me-1"></i> Cumplimiento de Targets por Perfil</h2>
+            <p class="text-muted small mb-4">Mostrando qué porcentaje de tus targets cumple cada persona y exactamente qué palabras coinciden.</p>
+
+            {% if total_mis_targets == 0 %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-bullseye fs-2 d-block mb-2 text-danger opacity-50"></i>
+                Agrega al menos un target arriba para ver el porcentaje de coincidencia con los demás perfiles.
+            </div>
+            {% else %}
+                {% for m in matches_targets %}
+                <div class="match-row-card">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                        <div>
+                            <h3 class="h6 fw-bold text-dark mb-0">{{ m.nombre }}, {{ m.edad }}</h3>
+                            <small class="text-muted">{{ m.ocupacion }} · <i class="bi bi-geo-alt text-danger"></i> {{ m.nacionalidad }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="fs-5 fw-bold" style="color: #D62D5A;">{{ m.porcentaje }}%</span>
+                            <small class="d-block text-muted" style="font-size: 0.72rem;">{{ m.total_cumplen }} de {{ total_mis_targets }} targets</small>
+                        </div>
+                    </div>
+
+                    <div class="progress mb-3">
+                        <div class="progress-bar" role="progressbar" style="--w: {{ m.porcentaje }}%; width: var(--w);"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            {% if m.cumplen %}
+                                <small class="text-muted fw-semibold me-1">Cumple:</small>
+                                {% for palabra in m.cumplen %}
+                                <span class="badge-cumple"><i class="bi bi-check-lg me-1"></i>{{ palabra }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <small class="text-muted fst-italic">Aún no coincide con ninguno de tus targets.</small>
+                            {% endif %}
+                        </div>
+                        <a href="/usuario/mensajes/?chat={{ m.rut }}" class="btn btn-sm btn-light border rounded-pill px-3 text-danger fw-semibold">
+                            <i class="bi bi-chat-heart-fill me-1"></i> Chatear
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-relleno dinámico consultando /api/targets/ en vivo
+        const inputTarget = document.getElementById('inputTarget');
+        const datalist = document.getElementById('listaTargetsSugeridos');
+        const estadoEl = document.getElementById('estadoReutilizacion');
+
+        if (inputTarget) {
+            inputTarget.addEventListener('input', async () => {
+                const val = inputTarget.value.trim().toLowerCase();
+                if (!val) {
+                    estadoEl.textContent = '';
+                    return;
+                }
+                try {
+                    const resp = await fetch(`/api/targets/?q=${encodeURIComponent(val)}`);
+                    const data = await resp.json();
+                    const lista = data.targets || [];
+
+                    datalist.innerHTML = '';
+                    lista.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item;
+                        datalist.appendChild(opt);
+                    });
+
+                    if (lista.includes(val)) {
+                        estadoEl.innerHTML = '<i class="bi bi-arrow-repeat text-success"></i> Este target ya existe en la BD: <strong>se reutilizará</strong> al agregarlo.';
+                    } else {
+                        estadoEl.innerHTML = '<i class="bi bi-plus-circle text-danger"></i> Target nuevo: se creará en el catálogo para que otros también puedan usarlo.';
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

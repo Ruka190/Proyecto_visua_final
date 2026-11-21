@@ -269,3 +269,28 @@ class InicioPreferencia(models.Model):
     class Meta:
         managed = False
         db_table = 'inicio_preferencia'
+
+class Target(models.Model):
+    idtarget = models.AutoField(primary_key=True)
+    nombre = models.CharField(max_length=100, unique=True)
+
+    class Meta:
+        managed = True
+        db_table = 'target'
+
+    def __str__(self):
+        return self.nombre
+
+
+class UsuarioTarget(models.Model):
+    id = models.AutoField(primary_key=True)
+    rut = models.CharField(max_length=20, db_index=True)
+    target = models.ForeignKey(Target, on_delete=models.CASCADE, db_column='idtarget')
+
+    class Meta:
+        managed = True
+        db_table = 'usuario_target'
+        unique_together = (('rut', 'target'),)
+
+    def __str__(self):
+        return f"{self.rut} - {self.target.nombre}"

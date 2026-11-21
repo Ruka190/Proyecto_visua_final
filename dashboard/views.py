@@ -1,4 +1,7 @@
 from datetime import date
+from django.http import JsonResponse
+import re
+from collections import Counter
 import base64
 import json
 from django.core.cache import cache
@@ -19,7 +22,9 @@ from .models import (
     Match,
     Mensaje,
     Notificacion,
+    Target,
     Usuario,
+    UsuarioTarget,
 )
 
 
@@ -411,7 +416,8 @@ def perfilU(request):
         fn = cliente_principal.fechanacimiento
         edad = hoy.year - fn.year - ((hoy.month, hoy.day) < (fn.month, fn.day))
 
-    gustos_usr = Gusto.objects.filter(rut=rut_actual) if rut_actual else []
+    gustos_usr = list(Gusto.objects.filter(rut=rut_actual)) if rut_actual else []
+    targets_usr = list(UsuarioTarget.objects.select_related('target').filter(rut=rut_actual)) if rut_actual else []
 
     fotos_guardadas = cache.get(f'fotos_galeria_{rut_actual}')
     if fotos_guardadas is None:
@@ -419,6 +425,87 @@ def perfilU(request):
         cache.set(f'fotos_galeria_{rut_actual}', fotos_guardadas, 86400)
 
     slots_vacios = range(max(0, 6 - len(fotos_guardadas)))
+
+    # =====================================================================
+    # ANÁLISIS DE TEXTO: Stopwords en español
+    # =====================================================================
+    stopwords_es = {
+        'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'al',
+        'y', 'o', 'u', 'e', 'en', 'con', 'por', 'para', 'sin', 'sobre', 'entre',
+        'que', 'quien', 'como', 'cuando', 'donde', 'pero', 'mas', 'más', 'muy',
+        'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'me', 'te', 'se', 'nos', 'le', 'les',
+        'lo', 'es', 'son', 'soy', 'eres', 'fue', 'ser', 'estar', 'estoy', 'esta',
+        'está', 'este', 'esta', 'esto', 'ese', 'esa', 'eso', 'hay', 'si', 'sí',
+        'no', 'ya', 'todo', 'toda', 'todos', 'todas', 'algo', 'mucho', 'poco',
+        'hola', 'busco', 'gusta', 'gustan', 'encanta', 'quiero', 'tengo', 'hacer',
+        'bien', 'buen', 'buena', 'buenos', 'buenas', 'nuevo', 'nueva', 'nuevos', 'nuevas',
+        'aqui', 'aquí', 'asi', 'así', 'tambien', 'también', 'porque', 'aunque'
+    }
+
+    def extraer_palabras(texto):
+        if not texto:
+            return []
+        palabras = re.findall(r'[a-záéíóúñü]{3,}', texto.lower())
+        return [p for p in palabras if p not in stopwords_es]
+
+    # 1. MAPA MENTAL / NUBE DE PALABRAS (Frecuencia de palabras del usuario)
+    mensajes_usr = list(Mensaje.objects.filter(rut1=rut_actual).values_list('contenido', flat=True)[:40]) if rut_actual else []
+    texto_total_usuario = " ".join([
+        (cliente_principal.biografia or '') if cliente_principal else '',
+        " ".join(g.descripcion or '' for g in gustos_usr),
+        " ".join(ut.target.nombre for ut in targets_usr),
+        " ".join(m or '' for m in mensajes_usr),
+    ])
+
+    conteo_palabras = Counter(extraer_palabras(texto_total_usuario))
+    top_palabras = conteo_palabras.most_common(18)
+
+    mapa_mental = []
+    if top_palabras:
+        max_freq = top_palabras[0][1]
+        min_freq = top_palabras[-1][1]
+        colores_nube = ['#D62D5A', '#A63A32', '#E87265', '#652E38', '#C04851']
+        for idx, (palabra, freq) in enumerate(top_palabras):
+            if max_freq == min_freq:
+                size_rem = 1.25
+            else:
+                # Escala proporcional entre 0.85rem (menos repetidas) y 2.15rem (más repetidas)
+                size_rem = round(0.85 + ((freq - min_freq) / (max_freq - min_freq)) * 1.30, 2)
+            mapa_mental.append({
+                'palabra': palabra,
+                'frecuencia': freq,
+                'size': size_rem,
+                'color': colores_nube[idx % len(colores_nube)],
+            })
+
+    # 2. PALABRAS CLAVE DE LA DESCRIPCIÓN + MATCH CON OTROS PERFILES
+    bio_propia = (cliente_principal.biografia or '') if cliente_principal else ''
+    keywords_propias = sorted(set(extraer_palabras(bio_propia)))
+    set_keywords_propias = set(keywords_propias)
+
+    matches_descripcion = []
+    if set_keywords_propias:
+        otros_clientes = Cliente.objects.select_related('usuario_rut').exclude(usuario_rut__rut=rut_actual)
+        for cli in otros_clientes:
+            u_otro = cli.usuario_rut
+            keywords_otro = set(extraer_palabras(cli.biografia or ''))
+            comunes = sorted(set_keywords_propias & keywords_otro)
+            if comunes:
+                porcentaje_bio = round((len(comunes) / len(set_keywords_propias)) * 100)
+                edad_otro = 24
+                if cli.fechanacimiento:
+                    fn = cli.fechanacimiento
+                    edad_otro = hoy.year - fn.year - ((hoy.month, hoy.day) < (fn.month, fn.day))
+                matches_descripcion.append({
+                    'rut': u_otro.rut,
+                    'nombre': f"{u_otro.nombre} {u_otro.apellidopaterno or ''}".strip(),
+                    'edad': edad_otro,
+                    'ocupacion': cli.ocupacionlaboral or 'Profesional',
+                    'biografia': cli.biografia or '',
+                    'palabras_comunes': comunes,
+                    'porcentaje': porcentaje_bio,
+                })
+        matches_descripcion.sort(key=lambda x: (x['porcentaje'], len(x['palabras_comunes'])), reverse=True)
 
     context = {
         'usuario': usuario_principal,
@@ -428,6 +515,9 @@ def perfilU(request):
         'fotos': fotos_guardadas,
         'total_fotos': len(fotos_guardadas),
         'slots_vacios': slots_vacios,
+        'mapa_mental': mapa_mental,
+        'keywords_propias': keywords_propias,
+        'matches_descripcion': matches_descripcion[:6],
     }
     return render(request, 'usuario/perfilU.html', context)
 
@@ -1959,3 +2049,120 @@ def login_view(request):
             error_msg = "RUT o contraseña incorrectos."
 
     return render(request, 'login.html', {'error': error_msg})
+
+
+# =========================================================================
+# 8. SISTEMA DE TARGETS (Reutilización, Auto-relleno y % de Cumplimiento)
+# =========================================================================
+def api_targets(request):
+    """Devuelve sugerencias de targets ya existentes en BD para el auto-relleno."""
+    q = request.GET.get('q', '').strip().lower()
+    if q:
+        targets = Target.objects.filter(nombre__icontains=q).order_by('nombre')[:10]
+    else:
+        targets = Target.objects.all().order_by('nombre')[:15]
+    return JsonResponse({'targets': [t.nombre for t in targets]})
+
+
+def targetsU(request):
+    hoy = date.today()
+    cliente_principal = Cliente.objects.select_related('usuario_rut').filter(idcliente='CLI-001').first()
+    if not cliente_principal:
+        cliente_principal = Cliente.objects.select_related('usuario_rut').first()
+    usuario_principal = cliente_principal.usuario_rut if cliente_principal else Usuario.objects.first()
+    rut_actual = usuario_principal.rut if usuario_principal else ''
+
+    mensaje_estado = None
+
+    if request.method == 'POST' and rut_actual:
+        accion = request.POST.get('accion', '')
+
+        if accion == 'agregar':
+            nombre_raw = request.POST.get('nombre', '').strip().lower()
+            if nombre_raw:
+                # Si el target ya existe en la BD lo reutiliza; si no, lo crea
+                target_obj, creado = Target.objects.get_or_create(nombre=nombre_raw[:100])
+                _, vinculo_creado = UsuarioTarget.objects.get_or_create(rut=rut_actual, target=target_obj)
+                if creado:
+                    mensaje_estado = f'Target "{target_obj.nombre}" creado y agregado a tu perfil.'
+                elif vinculo_creado:
+                    mensaje_estado = f'Target "{target_obj.nombre}" reutilizado de la base de datos y vinculado a tu perfil.'
+                else:
+                    mensaje_estado = f'Ya tenías el target "{target_obj.nombre}" en tu perfil.'
+
+        elif accion == 'eliminar':
+            target_id = request.POST.get('target_id', '').strip()
+            if target_id.isdigit():
+                UsuarioTarget.objects.filter(rut=rut_actual, target_id=int(target_id)).delete()
+                mensaje_estado = 'Target eliminado de tu perfil.'
+
+    # 1. Targets actuales del usuario
+    mis_relaciones = UsuarioTarget.objects.select_related('target').filter(rut=rut_actual).order_by('target__nombre')
+    mis_targets = [rel.target for rel in mis_relaciones]
+    mis_targets_nombres = [t.nombre.lower() for t in mis_targets]
+
+    # Catálogo completo para el datalist de auto-relleno
+    todos_los_targets = list(Target.objects.all().order_by('nombre').values_list('nombre', flat=True))
+
+    # 2. Calcular % de targets que cumple cada perfil y qué palabras cumplen
+    otros_clientes = Cliente.objects.select_related('usuario_rut').exclude(usuario_rut__rut=rut_actual)
+
+    # Pre-cargamos targets y gustos de todos los usuarios para cruzar rápido
+    targets_por_rut = {}
+    for ut in UsuarioTarget.objects.select_related('target').all():
+        targets_por_rut.setdefault(ut.rut, set()).add(ut.target.nombre.lower())
+
+    gustos_por_rut = {}
+    for g in Gusto.objects.all():
+        gustos_por_rut.setdefault(g.rut, []).append((g.descripcion or '').lower())
+
+    matches_targets = []
+    total_mis_targets = len(mis_targets_nombres)
+
+    for cli in otros_clientes:
+        u = cli.usuario_rut
+        edad_p = 24
+        if cli.fechanacimiento:
+            fn = cli.fechanacimiento
+            edad_p = hoy.year - fn.year - ((hoy.month, hoy.day) < (fn.month, fn.day))
+
+        targets_otro = targets_por_rut.get(u.rut, set())
+        texto_gustos_bio = " ".join(gustos_por_rut.get(u.rut, [])) + " " + (cli.biografia or '').lower()
+
+        palabras_cumplen = []
+        palabras_faltan = []
+
+        for t_nombre in mis_targets_nombres:
+            # Cumple si tiene el mismo target vinculado O si la palabra aparece en sus gustos/biografía
+            if t_nombre in targets_otro or t_nombre in texto_gustos_bio:
+                palabras_cumplen.append(t_nombre)
+            else:
+                palabras_faltan.append(t_nombre)
+
+        porcentaje = round((len(palabras_cumplen) / total_mis_targets) * 100) if total_mis_targets > 0 else 0
+
+        matches_targets.append({
+            'rut': u.rut,
+            'nombre': f"{u.nombre} {u.apellidopaterno or ''}".strip(),
+            'edad': edad_p,
+            'ocupacion': cli.ocupacionlaboral or 'Profesional',
+            'nacionalidad': cli.nacionalidad or 'Chilena',
+            'biografia': cli.biografia or 'Sin biografía registrada.',
+            'porcentaje': porcentaje,
+            'cumplen': palabras_cumplen,
+            'faltan': palabras_faltan,
+            'total_cumplen': len(palabras_cumplen),
+        })
+
+    # Ordenamos de mayor a menor % de cumplimiento
+    matches_targets.sort(key=lambda x: (x['porcentaje'], x['total_cumplen']), reverse=True)
+
+    context = {
+        'usuario': usuario_principal,
+        'mis_targets': mis_targets,
+        'total_mis_targets': total_mis_targets,
+        'todos_los_targets': todos_los_targets,
+        'matches_targets': matches_targets,
+        'mensaje_estado': mensaje_estado,
+    }
+    return render(request, 'usuario/targetsU.html', context)

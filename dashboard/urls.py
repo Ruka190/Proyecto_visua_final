@@ -21,6 +21,8 @@ urlpatterns = [
     path('usuario/notificaciones/', views.notificacionesU, name='notificacionesU'),
     path('usuario/mantenedor-limites/', views.mantenedor_disgustosU, name='mantenedor_disgustosU'),
     path('usuario/mantenedor-conexiones/', views.mantenedor_matchesU, name='mantenedor_matchesU'),
+    path('usuario/targets/', views.targetsU, name='targetsU'),
+    path('api/targets/', views.api_targets, name='api_targets'),
     
     ## Administrador
     path('administrador/', views.administrador, name='administrador'),

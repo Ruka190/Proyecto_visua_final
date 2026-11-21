@@ -5,9 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Perfil · Beyond Date</title>
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         body {
@@ -15,14 +13,11 @@
             font-family: 'Poppins', sans-serif;
             color: #4a4a4a;
         }
-
         .profile-main-container {
             max-width: 900px;
             margin: 0 auto;
-            padding: 2.5rem 1.5rem;
+            padding: 2.5rem 1.5rem 5rem;
         }
-
-        /* Tarjeta principal contenedora del perfil */
         .profile-card {
             background-color: #FAF0EC; 
             border: 1px solid #F3CFC4;
@@ -31,15 +26,12 @@
             box-shadow: 0 10px 35px rgba(232, 114, 101, 0.06);
             position: relative;
         }
-
-        /* Avatar principal con marco coral */
         .profile-avatar-wrapper {
             position: relative;
             width: 130px;
             height: 130px;
             margin: 0 auto 15px;
         }
-
         .profile-avatar {
             width: 100%;
             height: 100%;
@@ -48,8 +40,6 @@
             border: 4px solid #E87265;
             box-shadow: 0 6px 20px rgba(232, 114, 101, 0.2);
         }
-
-        /* Botón de estadísticas con estilo */
         .btn-stats {
             background-color: #FDECE7;
             border: 1px solid #F3CFC4;
@@ -64,15 +54,12 @@
             gap: 8px;
             transition: all 0.2s ease;
         }
-
         .btn-stats:hover {
             background-color: #E87265;
             color: #ffffff;
             border-color: #E87265;
             transform: translateY(-2px);
         }
-
-        /* Botones amigables de gestión personal */
         .btn-profile-action {
             background-color: #FFFDFB;
             border: 1px solid #F3CFC4;
@@ -88,19 +75,15 @@
             transition: all 0.2s ease;
             box-shadow: 0 2px 6px rgba(0,0,0,0.03);
         }
-
         .btn-profile-action:hover {
             background-color: #D62D5A;
             border-color: #D62D5A;
             color: #ffffff;
             transform: translateY(-1px);
         }
-
         .btn-profile-action:hover i {
             color: #ffffff !important;
         }
-
-        /* Secciones internas (Cajas suaves) */
         .info-box {
             background-color: rgba(255, 255, 255, 0.65);
             backdrop-filter: blur(8px);
@@ -110,7 +93,6 @@
             margin-bottom: 24px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
         }
-
         .section-title {
             font-size: 1.1rem;
             font-weight: 700;
@@ -120,8 +102,6 @@
             align-items: center;
             gap: 8px;
         }
-
-        /* Badges / Etiquetas de información e intereses */
         .custom-badge {
             background-color: #FFFDFB;
             border: 1px solid #F3CFC4;
@@ -135,14 +115,52 @@
             gap: 6px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.02);
         }
-
-        /* Cuadrícula de fotos del perfil */
+        /* Mapa mental / Nube de palabras */
+        .word-cloud-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 16px;
+            padding: 18px;
+            background-color: #FFFDFB;
+            border: 1px dashed #E3B9AE;
+            border-radius: 18px;
+        }
+        .word-node {
+            font-weight: 700;
+            line-height: 1.1;
+            padding: 4px 10px;
+            border-radius: 999px;
+            transition: transform 0.2s ease;
+            cursor: default;
+        }
+        .word-node:hover {
+            transform: scale(1.1);
+            background-color: #FDECE7;
+        }
+        /* Match por descripción */
+        .bio-match-item {
+            background-color: #FFFDFB;
+            border: 1px solid #F3CFC4;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+        .kw-chip {
+            background-color: #E7F7EE;
+            color: #1B7A43;
+            border: 1px solid #BCE5CD;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
         .photo-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
             gap: 15px;
         }
-
         .photo-slot {
             height: 150px;
             border-radius: 16px;
@@ -154,13 +172,11 @@
             justify-content: center;
             position: relative;
         }
-
         .photo-slot img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
-
         .photo-slot.empty {
             color: #c29b90;
             font-size: 1.5rem;
@@ -169,16 +185,18 @@
 </head>
 <body class="p-0">
 
-    <!-- Incluimos el Menú Lateral dinámico -->
     {% include 'usuario/barraU.html' %}
 
     <main class="profile-main-container">
         <div class="profile-card">
             
-            <!-- Accesos directos y amigables para personalizar la experiencia -->
+            <!-- Accesos directos -->
             <div class="d-flex justify-content-end flex-wrap gap-2 mb-3">
                 <a href="{% url 'editar_perfilU' %}" class="btn-profile-action">
-                    <i class="bi bi-Sliders text-danger"></i><i class="bi bi-pencil-square text-danger"></i> Editar mi Perfil
+                    <i class="bi bi-pencil-square text-danger"></i> Editar mi Perfil
+                </a>
+                <a href="{% url 'targetsU' %}" class="btn-profile-action">
+                    <i class="bi bi-bullseye text-danger"></i> Mis Targets
                 </a>
                 <a href="{% url 'mantenedor_disgustosU' %}" class="btn-profile-action">
                     <i class="bi bi-heartbreak text-danger"></i> Mis Límites
@@ -201,14 +219,85 @@
                 </a>
             </div>
 
-            <!-- Sección: Sobre mí -->
+            <!-- Sección: Sobre mí + Palabras clave detectadas -->
             <div class="info-box">
                 <h2 class="section-title">
                     <i class="bi bi-person-heart text-danger"></i> Sobre mí
                 </h2>
-                <p class="mb-0 text-secondary fst-italic" style="line-height: 1.6;">
+                <p class="mb-3 text-secondary fst-italic" style="line-height: 1.6;">
                     "{{ cliente.biografia|default:'Me considero un artista, chistoso, explorador y sobre todo abierto a nuevas experiencias...' }}"
                 </p>
+
+                {% if keywords_propias %}
+                <div class="pt-2 border-top">
+                    <small class="text-muted fw-semibold d-block mb-2">
+                        <i class="bi bi-key-fill text-danger me-1"></i> Palabras clave detectadas en tu descripción:
+                    </small>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for kw in keywords_propias %}
+                        <span class="badge rounded-pill" style="background-color:#FDECE7; color:#A63A32; border:1px solid #F3CFC4;">#{{ kw }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- NUEVA SECCIÓN: Match por Palabras Clave de la Descripción -->
+            <div class="info-box">
+                <h2 class="section-title">
+                    <i class="bi bi-stars text-danger"></i> Perfiles que hacen Match con tu Descripción
+                </h2>
+                <p class="text-muted small mb-3">Personas cuya descripción comparte palabras clave directamente con la tuya.</p>
+
+                {% if matches_descripcion %}
+                    {% for m in matches_descripcion %}
+                    <div class="bio-match-item">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                            <div>
+                                <strong class="text-dark">{{ m.nombre }}, {{ m.edad }}</strong>
+                                <small class="text-muted ms-1">· {{ m.ocupacion }}</small>
+                            </div>
+                            <span class="badge rounded-pill bg-danger">{{ m.porcentaje }}% coincidencia</span>
+                        </div>
+                        <p class="small text-secondary fst-italic mb-2">"{{ m.biografia }}"</p>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="d-flex flex-wrap gap-1 align-items-center">
+                                <small class="text-muted fw-semibold me-1">Palabras en común:</small>
+                                {% for p in m.palabras_comunes %}
+                                <span class="kw-chip">{{ p }}</span>
+                                {% endfor %}
+                            </div>
+                            <a href="/usuario/mensajes/?chat={{ m.rut }}" class="btn btn-sm btn-light border rounded-pill px-3 text-danger fw-semibold">
+                                <i class="bi bi-chat-heart-fill me-1"></i> Chatear
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-0">Aún no hay otras descripciones con palabras clave idénticas a la tuya. ¡Prueba agregar más detalles en "Editar mi Perfil"!</p>
+                {% endif %}
+            </div>
+
+            <!-- NUEVA SECCIÓN: Mapa Mental (Palabras repetidas más grandes o más chicas) -->
+            <div class="info-box">
+                <h2 class="section-title">
+                    <i class="bi bi-diagram-3-fill text-danger"></i> Mapa Mental de tu Perfil
+                </h2>
+                <p class="text-muted small mb-3">Las palabras que más se repiten en tu perfil, gustos, targets y chats aparecen más grandes.</p>
+
+                {% if mapa_mental %}
+                <div class="word-cloud-box">
+                    {% for item in mapa_mental %}
+                    <span class="word-node"
+                          title="Aparece {{ item.frecuencia }} veces"
+                          style="--sz: {{ item.size }}rem; --cl: {{ item.color }}; font-size: var(--sz); color: var(--cl);">
+                        {{ item.palabra }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">Agrega gustos, targets o una descripción para generar tu mapa mental de palabras.</p>
+                {% endif %}
             </div>
 
             <!-- Sección: Información básica -->
@@ -272,7 +361,6 @@
         </div>
     </main>
 
-    <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

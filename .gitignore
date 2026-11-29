@@ -1,0 +1,18 @@
+# Cosas de Paiton
+.venv
+__pycache__/
+*.py[cod]
+
+# El venv
+.env
+.env.*
+!.env.example
+
+# Archivos de uno
+*.pdf
+*.zip
+
+# Cosas de Vercel o de la app
+.vercel/
+staticfiles/
+db.sqlite3

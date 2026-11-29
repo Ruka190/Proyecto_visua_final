@@ -16,3 +16,6 @@ __pycache__/
 .vercel/
 staticfiles/
 db.sqlite3
+
+#Archivos necesarios no en "produccion"
+poblar_aws.py

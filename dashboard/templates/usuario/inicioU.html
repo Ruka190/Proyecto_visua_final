@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Conexiones · Beyond Date</title>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -12,97 +16,221 @@
     <style>
         body {
             background-color: #F4E6E9;
+            background-image:
+                radial-gradient(circle at 92% 12%, rgba(232, 114, 101, 0.10) 0%, transparent 38%),
+                radial-gradient(circle at 12% 88%, rgba(214, 45, 90, 0.06) 0%, transparent 42%);
+            min-height: 100vh;
             font-family: 'Poppins', sans-serif;
             color: #4a4a4a;
         }
 
         .user-main-container {
-            max-width: 850px;
+            max-width: 1180px;
             margin: 0 auto;
-            padding: 2.5rem 1.5rem;
+            padding: 1.25rem 1.5rem 5.5rem;
         }
 
-        /* Estilos del encabezado de bienvenida */
+        @media (min-width: 992px) {
+            .user-main-container {
+                padding: 1.35rem 2rem 2.25rem;
+            }
+        }
+
+        /* =========================================
+           1. Encabezado de Bienvenida Compacto
+           ========================================= */
         .welcome-header {
-            background-color: #FAF0EC;
+            background: linear-gradient(135deg, #FAF0EC 0%, #FFF8F5 100%);
             border: 1px solid #F3CFC4;
             border-radius: 24px;
-            padding: 20px 30px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-            margin-bottom: 2rem;
+            padding: 16px 26px;
+            box-shadow: 0 8px 24px rgba(232, 114, 101, 0.06);
+            margin-bottom: 1.15rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-header::after {
+            content: '';
+            position: absolute;
+            top: -35px;
+            right: -35px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(232, 114, 101, 0.14) 0%, transparent 70%);
+            pointer-events: none;
         }
 
         .welcome-avatar {
-            width: 75px;
-            height: 75px;
+            width: 60px;
+            height: 60px;
             object-fit: cover;
             border-radius: 50%;
             border: 3px solid #E87265;
+            box-shadow: 0 4px 12px rgba(232, 114, 101, 0.18);
+            flex-shrink: 0;
         }
 
-        /* Botones de categorías (Pills) estilizados */
-        .nav-pills .nav-link {
+        .verified-pill {
+            background-color: #FFFDFB;
+            border: 1px solid #EBD5CE;
+            color: #4a4a4a;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =========================================
+           2. Los 5 Pilares en una sola fila
+           ========================================= */
+        .pillars-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (min-width: 992px) {
+            .pillars-nav {
+                flex-wrap: nowrap;
+            }
+        }
+
+        .pillars-nav .nav-link {
+            flex: 1 1 auto;
+            text-align: center;
             color: #5c5c5c;
             background-color: #FAF0EC;
             border: 1px solid #F3CFC4;
             border-radius: 999px;
-            padding: 10px 22px;
+            padding: 10px 16px;
+            font-size: 0.86rem;
             font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
             transition: all 0.2s ease;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
         }
 
-        .nav-pills .nav-link:hover {
+        .pillars-nav .nav-link:hover {
             border-color: #E87265;
             color: #E87265;
+            background-color: #FFFDFB;
             transform: translateY(-2px);
         }
 
-        .nav-pills .nav-link.active {
+        .pillars-nav .nav-link.active {
             background-color: #E87265 !important;
             border-color: #E87265 !important;
             color: #ffffff !important;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(232, 114, 101, 0.3);
+            box-shadow: 0 5px 14px rgba(232, 114, 101, 0.32);
         }
 
-        /* Tarjeta principal de compatibilidad */
+        /* =========================================
+           3. Tarjeta Principal Horizontal (Split Card)
+           ========================================= */
         .discovery-card {
             background-color: #FAF0EC;
             border: 1px solid #F3CFC4;
             border-radius: 28px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(232, 114, 101, 0.08);
-            transition: transform 0.2s ease;
+            padding: 24px;
+            box-shadow: 0 14px 36px rgba(232, 114, 101, 0.09);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
         .discovery-card:hover {
             transform: translateY(-2px);
+            box-shadow: 0 18px 42px rgba(232, 114, 101, 0.12);
         }
 
         .match-photo-container {
-            border-radius: 20px;
+            border-radius: 22px;
             overflow: hidden;
-            height: 280px;
+            height: 290px;
             background-color: #eae1dc;
             position: relative;
+        }
+
+        @media (min-width: 992px) {
+            .match-photo-container {
+                height: 100%;
+                min-height: 430px;
+            }
         }
 
         .match-photo-container img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
+            transition: transform 0.45s ease;
         }
 
         .discovery-card:hover .match-photo-container img {
-            transform: scale(1.02);
+            transform: scale(1.03);
+        }
+
+        .photo-overlay-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background-color: rgba(255, 253, 251, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(243, 207, 196, 0.9);
+            color: #4a4a4a;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .discovery-details {
+            background-color: rgba(255, 253, 251, 0.72);
+            border: 1px solid rgba(243, 207, 196, 0.75);
+            border-radius: 22px;
+            padding: 26px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.25rem;
+        }
+
+        .pillar-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #A63A32;
+            background-color: #FDECE7;
+            border: 1px solid #F3CFC4;
+            border-radius: 999px;
+            padding: 4px 12px;
+            margin-bottom: 10px;
         }
 
         /* Insignia circular de porcentaje de afinidad */
         .affinity-badge {
-            width: 85px;
-            height: 85px;
+            width: 88px;
+            height: 88px;
             border-radius: 50%;
             border: 4px solid #E87265;
             background: linear-gradient(135deg, #FFFDFB 0%, #FDECE7 100%);
@@ -110,8 +238,40 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            box-shadow: 0 6px 16px rgba(232, 114, 101, 0.16);
             flex-shrink: 0;
+        }
+
+        .trait-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .trait-item {
+            background-color: #FFFDFB;
+            border: 1px solid #F3DFD8;
+            border-radius: 12px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            color: #555555;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bio-quote-box {
+            background-color: #FAF4F0;
+            border-left: 3.5px solid #E87265;
+            border-radius: 0 14px 14px 0;
+            padding: 13px 16px;
+            color: #635a58;
+            font-size: 0.88rem;
+            font-style: italic;
+            line-height: 1.55;
         }
 
         /* Botón de acción principal */
@@ -121,108 +281,127 @@
             border-radius: 999px;
             padding: 14px 24px;
             font-weight: 600;
+            font-size: 0.94rem;
             border: none;
+            text-decoration: none;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 15px rgba(232, 114, 101, 0.3);
+            box-shadow: 0 6px 18px rgba(232, 114, 101, 0.30);
         }
 
         .btn-coral-action:hover {
             background-color: #d85b53;
             color: #ffffff;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(232, 114, 101, 0.4);
+            box-shadow: 0 8px 22px rgba(232, 114, 101, 0.40);
         }
     </style>
 </head>
 <body class="p-0">
 
-    <!-- Incluimos el Menú Lateral / Barra de Navegación -->
+    <!-- Menú Lateral / Barra de Navegación -->
     {% include 'usuario/barraU.html' %}
 
     <main class="user-main-container">
-        
-        <!-- Encabezado de Usuario: saludo e identidad -->
+
+        <!-- 1. Encabezado de Usuario compacto y estilizado -->
         <header class="welcome-header d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div class="d-flex align-items-center gap-3">
-                <img src="{% static 'usuario/img/javier.jpg' %}" alt="Foto de perfil de Javier" class="welcome-avatar">
+                <img src="{{ usuario_inicio.foto_avatar|default:'/static/usuario/img/javier.jpg' }}" alt="Foto de perfil de {{ usuario_inicio.nombre|default:'Javier' }}" class="welcome-avatar">
                 <div>
-                    <span class="text-muted small fw-semibold text-uppercase tracking-wider">Sesión Activa</span>
-                    <h1 class="h4 fw-bold mb-0 text-dark">Hola, Javier 👋</h1>
+                    <span class="text-muted fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.06em;">Sesión Activa</span>
+                    <h1 class="h4 fw-bold mb-0 text-dark">Hola, {{ usuario_inicio.nombre|default:"Javier" }} 👋</h1>
                     <p class="text-secondary small mb-0">¿Qué conexión buscas explorar hoy?</p>
                 </div>
             </div>
-            <div class="badge bg-light text-dark border px-3 py-2 rounded-pill">
-                <i class="bi bi-shield-check text-success me-1"></i> Perfil Verificado
+            <div class="verified-pill">
+                <i class="bi bi-shield-check text-success"></i> Perfil Verificado
             </div>
         </header>
 
-        <!-- Botones de Navegación entre las categorías de match -->
-        <nav class="nav nav-pills justify-content-center align-items-center gap-2 mb-4" id="pills-tab" role="tablist">
+        <!-- 2. Los 5 Pilares de Conexión en una sola línea -->
+        <nav class="nav nav-pills pillars-nav" id="pills-tab" role="tablist">
             {% for item in secciones %}
-                <button class="nav-link {% if item.activo %}active{% endif %}" 
-                        id="tab-{{ item.id }}" 
-                        data-bs-toggle="pill" 
-                        data-bs-target="#contenido-{{ item.id }}" 
-                        type="button" 
+                <button class="nav-link {% if item.activo %}active{% endif %}"
+                        id="tab-{{ item.id }}"
+                        data-bs-toggle="pill"
+                        data-bs-target="#contenido-{{ item.id }}"
+                        type="button"
                         role="tab"
                         aria-controls="contenido-{{ item.id }}"
                         aria-selected="{% if item.activo %}true{% else %}false{% endif %}">
-                    <i class="bi 
-                        {% if item.id == 'valores' %}bi-heart
-                        {% elif item.id == 'hobbies' %}bi-controller
-                        {% elif item.id == 'gustos' %}bi-stars
-                        {% else %}bi-compass{% endif %} me-1"></i>
-                    {{ item.titulo }}
+                    <i class="bi {{ item.icono|default:'bi-compass' }}"></i>
+                    <span>{{ item.titulo }}</span>
                 </button>
             {% endfor %}
         </nav>
 
-        <!-- Contenedor Dinámico de Tarjetas por categoría -->
-        <section class="tab-content mb-5" id="pills-tabContent">
+        <!-- 3. Tarjeta de Descubrimiento Horizontal (Foto a la izquierda, Info a la derecha) -->
+        <section class="tab-content" id="pills-tabContent">
             {% for sec in secciones %}
-            <article class="tab-pane fade {% if sec.activo %}show active{% endif %}" 
-                id="contenido-{{ sec.id }}" 
-                role="tabpanel" 
-                aria-labelledby="tab-{{ sec.id }}">
-                    
-                    <div class="discovery-card mx-auto">
-                        <!-- Título de la categoría activa -->
-                        <div class="text-center mb-4">
-                            <span class="badge rounded-pill bg-light text-dark border px-3 py-1 mb-2">Sintonía Activa</span>
-                            <h2 class="h5 fw-bold text-dark mb-0">{{ sec.titulo_card }}</h2>
-                        </div>
+            <article class="tab-pane fade {% if sec.activo %}show active{% endif %}"
+                     id="contenido-{{ sec.id }}"
+                     role="tabpanel"
+                     aria-labelledby="tab-{{ sec.id }}">
 
-                        <!-- Fotografía principal del perfil sugerido -->
-                        <div class="match-photo-container mb-4 shadow-sm">
-                            <img src="{% static sec.foto %}" alt="{{ sec.nombre }}">
-                        </div>
+                <div class="discovery-card">
+                    <div class="row g-4 align-items-stretch">
 
-                        <!-- Información y Métrica de compatibilidad -->
-                        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
-                            <div>
-                                <h3 class="h4 fw-bold mb-2 text-dark">{{ sec.nombre }}, {{ sec.edad }}</h3>
-                                <ul class="list-unstyled mb-3 text-secondary small lh-lg">
-                                    {% for item in sec.items %}
-                                        <li class="d-flex align-items-center gap-2">
-                                            <i class="bi bi-check-circle-fill text-danger" style="font-size: 0.8rem;"></i> {{ item }}
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                                <p class="mb-0 text-muted fst-italic small bg-light p-3 rounded-3 border">"{{ sec.bio }}"</p>
-                            </div>
-
-                            <!-- Círculo de Afinidad -->
-                            <div class="affinity-badge text-center">
-                                <span class="fw-bold text-dark fs-5 lh-1">{{ sec.porcentaje }}</span>
-                                <span class="text-secondary mt-1" style="font-size: 0.65rem; font-weight: 600;">{{ sec.metrica|safe }}</span>
+                        <!-- Izquierda: Fotografía protagonista -->
+                        <div class="col-lg-6">
+                            <div class="match-photo-container shadow-sm">
+                                <img src="{% static sec.foto %}" alt="{{ sec.nombre }}">
+                                <span class="photo-overlay-badge">
+                                    <i class="bi bi-stars text-danger"></i> Sintonía Activa
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Botón de acción -->
-                        <button class="btn btn-coral-action w-100 d-flex justify-content-center align-items-center gap-2">
-                            <span>Iniciar conversación con intención</span> <i class="bi bi-arrow-right"></i>
-                        </button>
+                        <!-- Derecha: Información, puntos en común, bio y acción -->
+                        <div class="col-lg-6">
+                            <div class="discovery-details">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                        <div>
+                                            <span class="pillar-kicker">
+                                                <i class="bi {{ sec.icono|default:'bi-heart-fill' }}"></i> {{ sec.titulo_card }}
+                                            </span>
+                                            <h2 class="h3 fw-bold text-dark mb-0">{{ sec.nombre }}, {{ sec.edad }}</h2>
+                                        </div>
+
+                                        <!-- Círculo de Afinidad -->
+                                        <div class="affinity-badge text-center">
+                                            <span class="fw-bold text-dark fs-5 lh-1">{{ sec.porcentaje }}</span>
+                                            <span class="text-secondary mt-1" style="font-size: 0.64rem; font-weight: 600; line-height: 1.15;">{{ sec.metrica|safe }}</span>
+                                        </div>
+                                    </div>
+
+                                    <p class="text-muted fw-semibold text-uppercase mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                                        Lo que tienen en común
+                                    </p>
+                                    <ul class="trait-list mb-3">
+                                        {% for item in sec.items %}
+                                            <li class="trait-item">
+                                                <i class="bi bi-check-circle-fill text-danger"></i>
+                                                <span>{{ item }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+
+                                    <div class="bio-quote-box">
+                                        "{{ sec.bio }}"
+                                    </div>
+                                </div>
+
+                                <!-- Botón de acción -->
+                                <a href="{% url 'mensajesU' %}" class="btn btn-coral-action w-100 d-flex justify-content-center align-items-center gap-2">
+                                    <span>Iniciar conversación con intención</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+
                     </div>
+                </div>
 
             </article>
             {% endfor %}

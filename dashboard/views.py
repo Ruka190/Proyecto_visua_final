@@ -37,6 +37,7 @@ def inicioU(request):
         {
             'id': 'valores',
             'titulo': 'Valores',
+            'icono': 'bi-heart-fill',
             'titulo_card': 'Conexión por Valores',
             'activo': True,
             'nombre': 'Elena',
@@ -50,6 +51,7 @@ def inicioU(request):
         {
             'id': 'hobbies',
             'titulo': 'Hobbies',
+            'icono': 'bi-controller',
             'titulo_card': 'Conexión por Hobbies',
             'activo': False,
             'nombre': 'Camila',
@@ -63,6 +65,7 @@ def inicioU(request):
         {
             'id': 'dinamica',
             'titulo': 'Dinámica Social',
+            'icono': 'bi-cup-hot-fill',
             'titulo_card': 'Conexión por Dinámica Social',
             'activo': False,
             'nombre': 'Sofía',
@@ -76,6 +79,7 @@ def inicioU(request):
         {
             'id': 'amor',
             'titulo': 'Lenguaje del Amor',
+            'icono': 'bi-chat-heart-fill',
             'titulo_card': 'Conexión por Lenguaje del Amor',
             'activo': False,
             'nombre': 'Valentina',
@@ -89,18 +93,41 @@ def inicioU(request):
         {
             'id': 'metas',
             'titulo': 'Metas & Futuro',
+            'icono': 'bi-compass-fill',
             'titulo_card': 'Conexión por Metas & Futuro',
             'activo': False,
             'nombre': 'Martina',
             'edad': 27,
-            'foto': 'usuario/img/elena.jpg',
+            'foto': 'usuario/img/martina.jpg',
             'items': ['Crecimiento profesional constante', 'Relación estable', 'Viajar y conocer el mundo'],
             'bio': 'Enfocada en mis proyectos, pero con ganas de compartir el camino con alguien afín.',
             'porcentaje': '86%',
             'metrica': 'Afinidad<br>a futuro',
         },
     ]
-    return render(request, 'usuario/inicioU.html', {'secciones': secciones})
+
+    usuario_inicio = {
+        'nombre': 'Javier',
+        'foto_avatar': '/static/usuario/img/javier.jpg',
+    }
+    try:
+        cliente_principal = Cliente.objects.select_related('usuario_rut').filter(idcliente='CLI-001').first()
+        if not cliente_principal:
+            cliente_principal = Cliente.objects.select_related('usuario_rut').first()
+        usuario_principal = cliente_principal.usuario_rut if cliente_principal else Usuario.objects.first()
+        if usuario_principal:
+            if usuario_principal.nombre:
+                usuario_inicio['nombre'] = usuario_principal.nombre
+            fotos_guardadas = cache.get(f'fotos_galeria_{usuario_principal.rut}')
+            if fotos_guardadas:
+                usuario_inicio['foto_avatar'] = fotos_guardadas[0]
+    except Exception:
+        pass
+
+    return render(request, 'usuario/inicioU.html', {
+        'secciones': secciones,
+        'usuario_inicio': usuario_inicio,
+    })
 
 
 # =========================================================================

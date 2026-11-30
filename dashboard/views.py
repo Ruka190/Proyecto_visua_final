@@ -5,6 +5,7 @@ from collections import Counter
 import base64
 import json
 from django.core.cache import cache
+from django.conf import settings
 from django.shortcuts import render, redirect
 from django.db.models import Count, Sum, Avg, Q
 from django.contrib import messages
@@ -2027,11 +2028,11 @@ def login_view(request):
         pass_input = request.POST.get('password', '').strip()
 
         # Atajos rápidos para desarrollo
-        if rut_input == 'admin' and pass_input == 'admin123':
+        if settings.DEBUG and rut_input == 'admin' and pass_input == 'admin123':
             request.session["es_admin"] = True
             request.session.pop("admin_rut", None)
             return redirect('admin_inicio')
-        if rut_input == 'user' and pass_input == 'user123':
+        if settings.DEBUG and rut_input == 'user' and pass_input == 'user123':
             return redirect('inicioU')
 
         # Lógica real validando en AWS

@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock, patch
 from types import SimpleNamespace
 
-from django.test import RequestFactory, SimpleTestCase
+from django.test import RequestFactory, SimpleTestCase, override_settings
 
 from . import views
 
@@ -10,6 +10,7 @@ class AdminAfterPullTests(SimpleTestCase):
     def setUp(self):
         self.factory = RequestFactory()
 
+    @override_settings(DEBUG=True)
     def test_demo_login_opens_admin_session(self):
         request = self.factory.post(
             "/login/", {"rut": "admin", "password": "admin123"}
@@ -21,6 +22,19 @@ class AdminAfterPullTests(SimpleTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/administrador/inicio/")
         self.assertTrue(request.session.get("es_admin"))
+
+    @override_settings(DEBUG=False)
+    def test_demo_admin_login_is_disabled_in_production(self):
+        request = self.factory.post(
+            "/login/", {"rut": "admin", "password": "admin123"}
+        )
+        request.session = {}
+        with patch("dashboard.views.Usuario") as user_model, patch("dashboard.views.render"):
+            user_model.DoesNotExist = type("DoesNotExist", (Exception,), {})
+            user_model.objects.get.side_effect = user_model.DoesNotExist
+            views.login_view(request)
+
+        self.assertFalse(request.session.get("es_admin", False))
 
     def test_database_admin_login_opens_admin_session(self):
         request = self.factory.post(

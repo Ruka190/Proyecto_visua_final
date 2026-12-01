@@ -13,6 +13,7 @@ urlpatterns = [
 
     ## Usuario
     path('usuario/', views.inicioU, name='inicioU'),
+    path('usuario/salir/', views.usuario_logout, name='usuario_logout'),
     path('usuario/perfilU/', views.perfilU, name='perfilU'),
     path('usuario/graficos/', views.graficosU, name='graficosU'),
     path('usuario/perfil/editar/', views.editar_perfilU, name='editar_perfilU'),

@@ -56,6 +56,15 @@
         box-shadow: 0 4px 12px rgba(232, 114, 101, 0.4);
     }
 
+    .sidebar-logout-form {
+        margin: 0;
+        flex: 0 0 auto;
+    }
+
+    .sidebar-logout-btn {
+        cursor: pointer;
+    }
+
     .avatar-circle {
         padding: 0;
         overflow: hidden;
@@ -86,7 +95,7 @@
        Navegación Desktop (Menú Lateral Izquierdo)
        ========================================= */
     @media (min-width: 992px) {
-        body {
+        body, body.p-0 {
             padding-left: 280px !important;
             padding-bottom: 0 !important;
             transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -206,6 +215,10 @@
             flex-grow: 1;
         }
 
+        .sidebar-logout-form {
+            width: 100%;
+        }
+
         .sidebar-divider {
             display: block;
             width: 100%;
@@ -312,6 +325,19 @@
             transform: scale(1.04);
         }
     }
+
+    @media (max-width: 400px) {
+        .app-sidebar {
+            width: calc(100% - 16px);
+            padding-inline: 0.4rem;
+        }
+
+        .nav-item-circle {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+        }
+    }
 </style>
 
 <nav class="app-sidebar shadow-sm" id="mainSidebar">
@@ -357,6 +383,14 @@
 
         <!-- Separador sutil antes del perfil en PC -->
         <div class="sidebar-divider"></div>
+
+        <form method="post" action="{% url 'usuario_logout' %}" class="sidebar-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="nav-item-circle sidebar-logout-btn" aria-label="Salir" title="Salir">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                <span class="nav-item-text">Salir</span>
+            </button>
+        </form>
 
         <!-- Avatar / Perfil (activo tanto en perfilU como en sus subpáginas) -->
         <a href="{% url 'perfilU' %}" class="nav-item-circle avatar-circle {% if request.resolver_match.url_name == 'perfilU' or request.resolver_match.url_name == 'editar_perfilU' or request.resolver_match.url_name == 'mantenedor_disgustosU' or request.resolver_match.url_name == 'mantenedor_matchesU' or request.resolver_match.url_name == 'graficosU' %}active{% endif %}" title="Mi Perfil">

@@ -11,6 +11,7 @@ from django.db.models import Count, Sum, Avg, Q
 from django.contrib import messages
 from django.db import IntegrityError
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from urllib.parse import urlencode
 from collections import Counter, defaultdict
 from uuid import uuid4
@@ -2077,6 +2078,12 @@ def login_view(request):
             error_msg = "RUT o contraseña incorrectos."
 
     return render(request, 'login.html', {'error': error_msg})
+
+
+@require_POST
+def usuario_logout(request):
+    request.session.flush()
+    return redirect('login_view')
 
 
 # =========================================================================
